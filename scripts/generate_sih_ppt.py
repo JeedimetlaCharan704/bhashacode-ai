@@ -200,9 +200,9 @@ def build_deck():
     r2.font.color.rgb = NAVY
 
     rows = [
-        ("Problem Statement ID", "PS-25 (Primary: Social Impact Solutions)  |  Aligns with PS-21 (Code-Mixed NLP)"),
-        ("Problem Statement Title", "Develop an AI tutor that explains educational concepts in students' mother tongues and provides interactive questions and answers (Supporting Code-Mixed Telugu, Hindi & English)."),
-        ("Theme", "Indian Language Applications & Smart Education (Bharatiya Bhasha Digital Inclusion)"),
+        ("Problem Statement ID", "PS-25  (Innovation Track: Social Impact Solutions)"),
+        ("Problem Statement Title", "Develop an AI tutor that explains educational concepts in students' mother tongues and provides interactive questions and answers."),
+        ("Theme", "Social Impact Solutions  —  Indian Language AI Learning Companion (Telugu, Hindi & English)"),
         ("PS Category", "Software"),
         ("Team ID", "LG09-AU-2026  (Update with Portal Team ID before PDF Upload)"),
         ("Team Name", "Team BhashaCode AI  —  Jeedimetla Charan (241U1R3026) & Rakesh Jakkula (214U1R3020) | CSE-DS"),
@@ -245,7 +245,7 @@ def build_deck():
             ("Multilingual Studio", "Students type or speak instructions in Telugu, Tenglish ('1 nundi 10 varaku...'), Hindi, Hinglish, or English."),
             ("AI + NLU Translation", "Groq / xAI Grok LLM + deterministic Regional NLU converts intent into clean Python code + native line-by-line explanation."),
             ("Live Safe Execution", "Custom AST-checked Restricted Sandbox executes Python safely in 1 ms without dangerous exec()/eval() calls."),
-            ("Interactive Practice", "Generates beginner tips & mother-tongue coding challenges to reinforce logic.")
+            ("Interactive Q&A Tutor", "Generates step-by-step explanations, beginner tips & interactive regional challenges with expected outputs.")
         ],
         accent=TEAL,
         body_size=11.5

@@ -1,6 +1,7 @@
 # BhashaCode AI — Programming Without Language Barriers
 
-> **Smart India Hackathon (SIH 2026) · Problem Statement #25 (`Social Impact Solutions`)**  
+> **Bharatiya Bhasha Utsav — Hackathon for Language Applications and Tools (10 Dec 2026)**  
+> **Problem Statement #25 (`Social Impact Solutions`)**  
 > *"Develop an AI tutor that explains educational concepts in students' mother tongues and provides interactive questions and answers."*  
 > **Expected Prototype:** Regional-Language AI Learning Companion (`Telugu`, `Hindi`, & `English`)
 
@@ -10,9 +11,10 @@
 [![Base Sepolia & Phantom](https://img.shields.io/badge/Web3%20P2P%20Cut-0%25%20Hidden%20Fee-EA580C?style=flat-square)](#web3-peer-to-peer-token-metering)
 
 - **Live Deployed Web Studio:** https://bhashacode-ai.vercel.app
-- **SIH 2026 Presentation Deck:** [BHASHACODE_AI_SIH_2026_DECK.pptx](docs/BHASHACODE_AI_SIH_2026_DECK.pptx) | [BHASHACODE_AI_SIH_2026_DECK.pdf](docs/BHASHACODE_AI_SIH_2026_DECK.pdf)
+- **Official Hackathon Deck (6 Slides):** [BHASHACODE_AI_HACKATHON_DECK.pptx](docs/BHASHACODE_AI_HACKATHON_DECK.pptx) | [BHASHACODE_AI_HACKATHON_DECK.pdf](docs/BHASHACODE_AI_HACKATHON_DECK.pdf)
 - **Team Name:** **Claude maxx**
-- **Developer:** **Jeedimetla Charan** (Roll No: `241U1R3026` · Branch: `CSE-DS`) — Aurora Higher Education and Research Academy
+- **Participant:** **Jeedimetla Charan** (Roll No: `241U1R3026` · Branch: `CSE-DS`) — Aurora Higher Education and Research Academy
+- **Faculty Coordinator:** Prof. K. Ravikanth, Dept. of CSE (Centre for Talent Enrichment)
 
 ---
 
@@ -81,8 +83,9 @@ bhashacode-ai/
 ├── contracts/
 │   └── BhashaCodeMeteredCredits.sol # Base Sepolia 0%-cut EIP-712 credit settlement contract
 ├── docs/
-│   ├── BHASHACODE_AI_SIH_2026_DECK.pptx
-│   ├── BHASHACODE_AI_SIH_2026_DECK.pdf
+│   ├── BHASHACODE_AI_HACKATHON_DECK.pptx
+│   ├── BHASHACODE_AI_HACKATHON_DECK.pdf
+│   ├── hackathon_banner.jpg
 │   └── sih_arch_flow.png
 ├── public/
 │   ├── index.html                 # Warm natural Studio UI (Coding, Challenges, Sandbox, Web3)

@@ -115,7 +115,7 @@ def add_header(slide, slide_num, title, subtitle=""):
     fp = ft.text_frame.paragraphs[0]
     fp.alignment = PP_ALIGN.RIGHT
     fr = fp.add_run()
-    fr.text = f"{slide_num}  |  @SIH Idea Submission  |  Team BhashaCode AI (LG09)"
+    fr.text = f"{slide_num}  |  @SIH Idea Submission  |  Claude maxx  |  Jeedimetla Charan (241U1R3026 · CSE-DS)"
     fr.font.name = "Calibri"
     fr.font.size = Pt(9.5)
     fr.font.color.rgb = MUTED
@@ -204,8 +204,8 @@ def build_deck():
         ("Problem Statement Title", "Develop an AI tutor that explains educational concepts in students' mother tongues and provides interactive questions and answers."),
         ("Theme", "Social Impact Solutions  —  Indian Language AI Learning Companion (Telugu, Hindi & English)"),
         ("PS Category", "Software"),
-        ("Team ID", "LG09-AU-2026  (Update with Portal Team ID before PDF Upload)"),
-        ("Team Name", "Team BhashaCode AI  —  Jeedimetla Charan (241U1R3026) & Rakesh Jakkula (214U1R3020) | CSE-DS"),
+        ("Team Name", "Claude maxx"),
+        ("Student Lead", "Jeedimetla Charan  (Roll No: 241U1R3026  |  Branch: CSE-DS)"),
         ("Live Prototype URL", "https://bhashacode-ai.vercel.app   |   GitHub: github.com/JeedimetlaCharan704/bhashacode-ai"),
     ]
     y_pos = 1.85
@@ -396,7 +396,7 @@ def build_deck():
 
     add_card(
         s6, 0.45, 1.25, 12.43, 2.05,
-        "Live Prototype & Open-Source Codebase (Team BhashaCode AI — Aurora CSE-DS LG09)",
+        "Live Prototype & Open-Source Codebase (Team Claude maxx — Jeedimetla Charan, 241U1R3026, CSE-DS)",
         [
             ("Live Deployed Web App", "https://bhashacode-ai.vercel.app  (Ready for Live Jury Testing in Telugu, Hindi & English)"),
             ("GitHub Source Repository", "https://github.com/JeedimetlaCharan704/bhashacode-ai  (Includes 19/19 Node & 6/6 Python AST Tests)"),

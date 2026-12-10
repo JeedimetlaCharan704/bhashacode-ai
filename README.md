@@ -11,7 +11,8 @@
 
 - **Live Deployed Web Studio:** https://bhashacode-ai.vercel.app
 - **SIH 2026 Presentation Deck:** [BHASHACODE_AI_SIH_2026_DECK.pptx](docs/BHASHACODE_AI_SIH_2026_DECK.pptx) | [BHASHACODE_AI_SIH_2026_DECK.pdf](docs/BHASHACODE_AI_SIH_2026_DECK.pdf)
-- **Team (Aurora Deemed-to-be-University — CSE-DS, LG09):** **Jeedimetla Charan (`241U1R3026`)** & **Rakesh Jakkula (`214U1R3020`)**
+- **Team Name:** **Claude maxx**
+- **Developer:** **Jeedimetla Charan** (Roll No: `241U1R3026` · Branch: `CSE-DS`) — Aurora Higher Education and Research Academy
 
 ---
 
@@ -153,4 +154,4 @@ python -m unittest discover -s tests -v
 ---
 
 ## 9. Attribution & License
-Built originally by **Team BhashaCode AI (`Jeedimetla Charan` & `Rakesh Jakkula`, Aurora Higher Education and Research Academy — CSE-DS LG09)** as a multilingual programming tutor aligned with India's regional-language AI ecosystem (**BHASHINI**, **AI4Bharat / IndicTrans2**, and **Sarvam AI**). Released for educational and hackathon demonstration purposes under the MIT License.
+Built by **Team Claude maxx — Jeedimetla Charan (`241U1R3026`, Branch: `CSE-DS`)** at Aurora Higher Education and Research Academy as a multilingual programming tutor aligned with India's regional-language AI ecosystem (**BHASHINI**, **AI4Bharat / IndicTrans2**, and **Sarvam AI**). Released for educational and hackathon demonstration purposes under the MIT License.

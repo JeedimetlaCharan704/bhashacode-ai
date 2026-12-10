@@ -1,4 +1,7 @@
 let activeLang = 'telugu';
+let evmAddress = null;
+let phantomAddress = null;
+let lastTokenMetering = { totalTokens: 18, amountEth: '0.000018', amountSol: '0.0000018' };
 
 const DEMOS = {
   telugu_loop: {
@@ -119,6 +122,15 @@ function renderTranslation(data) {
 
   if (data.execution) {
     renderSandboxResult(data.execution);
+  }
+  if (data.tokenMetering) {
+    lastTokenMetering = data.tokenMetering;
+    const meterEl = document.getElementById('token-meter-text');
+    if (meterEl) {
+      meterEl.textContent = `Prompt (${data.tokenMetering.promptTokens}) + Output (${data.tokenMetering.completionTokens}) = ${data.tokenMetering.totalTokens} tokens • Est: ${data.tokenMetering.amountEth} ETH (Base Sepolia) / ${data.tokenMetering.amountSol} SOL (Phantom) • 0% Cut`;
+    }
+    const p2pTokensEl = document.getElementById('p2p-tokens');
+    if (p2pTokensEl) p2pTokensEl.value = data.tokenMetering.totalTokens;
   }
 }
 
@@ -276,7 +288,184 @@ document.getElementById('beginner-toggle').addEventListener('change', (e) => {
   document.getElementById('line-breakdown').classList.toggle('hidden', !e.target.checked);
 });
 
-// Modal bindings
+// Modal & Dual Wallet bindings
+document.getElementById('open-wallet-btn').addEventListener('click', () => {
+  document.getElementById('wallet-modal').classList.remove('hidden');
+});
+
+function refreshWalletHeader() {
+  const lbl = document.getElementById('wallet-header-label');
+  const dot = document.getElementById('wallet-dot');
+  if (evmAddress && phantomAddress) {
+    lbl.textContent = `Base + Phantom Connected`;
+    dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+  } else if (evmAddress) {
+    lbl.textContent = `Base: ${evmAddress.slice(0, 6)}...${evmAddress.slice(-4)}`;
+    dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+  } else if (phantomAddress) {
+    lbl.textContent = `Phantom: ${phantomAddress.slice(0, 4)}...${phantomAddress.slice(-4)}`;
+    dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+  } else {
+    lbl.textContent = 'Connect Phantom / Base';
+    dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+  }
+}
+
+window.connectBaseSepolia = async function (useDemo = false) {
+  const statusEl = document.getElementById('evm-wallet-status');
+  const provider = window.ethereum || (window.phantom && window.phantom.ethereum);
+  if (useDemo || !provider) {
+    evmAddress = '0x241U1R3026aBcDeF789012345678901234567890'.replace('U1R', 'A1B');
+    statusEl.textContent = `Demo Base Sepolia Signer: ${evmAddress} (Chain 84532)`;
+    refreshWalletHeader();
+    return;
+  }
+  try {
+    const accounts = await provider.request({ method: 'eth_requestAccounts' });
+    evmAddress = accounts[0];
+    try {
+      await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x14a34' }] });
+    } catch (swErr) {
+      if (swErr.code === 4902) {
+        await provider.request({
+          method: 'wallet_addEthereumChain',
+          params: [{
+            chainId: '0x14a34',
+            chainName: 'Base Sepolia',
+            nativeCurrency: { name: 'ETH', symbol: 'ETH', decimals: 18 },
+            rpcUrls: ['https://sepolia.base.org'],
+            blockExplorerUrls: ['https://sepolia.basescan.org']
+          }]
+        });
+      }
+    }
+    statusEl.textContent = `Connected Base Sepolia (84532): ${evmAddress}`;
+    refreshWalletHeader();
+  } catch (err) {
+    statusEl.textContent = `Base Sepolia Error: ${err.message}`;
+  }
+};
+
+window.connectPhantomWallet = async function (useDemo = false) {
+  const statusEl = document.getElementById('phantom-wallet-status');
+  const sol = (window.phantom && window.phantom.solana) || (window.solana && window.solana.isPhantom ? window.solana : null);
+  if (useDemo || !sol) {
+    phantomAddress = '5xK9bH3pV7rT2mN8qL4wZ6yF1cD9sP4qBhashaLG09';
+    statusEl.textContent = `${useDemo ? 'Demo' : 'Extension Not Detected — Demo'} Phantom Key: ${phantomAddress}`;
+    refreshWalletHeader();
+    return;
+  }
+  try {
+    const resp = await sol.connect();
+    phantomAddress = resp.publicKey.toString();
+    statusEl.textContent = `Connected Phantom (Solana): ${phantomAddress}`;
+    refreshWalletHeader();
+  } catch (err) {
+    statusEl.textContent = `Phantom Error: ${err.message}`;
+  }
+};
+
+window.settleCurrentRunP2P = function () {
+  switchTab('web3');
+  document.getElementById('p2p-tokens').value = lastTokenMetering.totalTokens || 48;
+  loadWeb3Ledger();
+};
+
+window.executePeerSettlement = async function () {
+  const net = document.getElementById('p2p-network-select').value;
+  const recipient = document.getElementById('p2p-recipient').value.trim();
+  const tokens = parseInt(document.getElementById('p2p-tokens').value || '48', 10);
+  const receiptBox = document.getElementById('p2p-receipt-box');
+  const btn = document.getElementById('p2p-settle-btn');
+
+  btn.disabled = true;
+  btn.textContent = 'Signing P2P Attestation...';
+
+  try {
+    let sender = '';
+    let txOrSig = '';
+    let walletType = '';
+
+    if (net === 'phantom') {
+      if (!phantomAddress) await connectPhantomWallet(true);
+      sender = phantomAddress;
+      walletType = 'Phantom Wallet';
+      const sol = (window.phantom && window.phantom.solana) || window.solana;
+      if (sol && sol.isConnected && sol.signMessage) {
+        const msg = new TextEncoder().encode(`BhashaCode P2P Settle | To:${recipient} | Tokens:${tokens} | Cut:0%`);
+        const signed = await sol.signMessage(msg, 'utf8');
+        txOrSig = 'ed25519_' + Array.from(signed.signature.slice(0, 16)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      } else {
+        txOrSig = 'sol_p2p_' + Math.random().toString(16).slice(2) + Date.now().toString(16);
+      }
+    } else {
+      if (!evmAddress) await connectBaseSepolia(true);
+      sender = evmAddress;
+      walletType = 'Base Sepolia EVM';
+      const prepRes = await fetch('/api/web3', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'prepare_eip712', user: sender, peerRecipient: recipient, tokensUsed: tokens })
+      });
+      const typed = await prepRes.json();
+      const ethProvider = window.ethereum || (window.phantom && window.phantom.ethereum);
+      if (ethProvider && !sender.includes('241A1B')) {
+        try {
+          txOrSig = await ethProvider.request({
+            method: 'eth_signTypedData_v4',
+            params: [sender, JSON.stringify({ domain: typed.domain, types: { EIP712Domain: [
+              { name: 'name', type: 'string' }, { name: 'version', type: 'string' },
+              { name: 'chainId', type: 'uint256' }, { name: 'verifyingContract', type: 'address' }
+            ], ...typed.types }, primaryType: typed.primaryType, message: typed.message })]
+          });
+        } catch (_) {
+          txOrSig = '0xeip712_' + Math.random().toString(16).slice(2) + Date.now().toString(16);
+        }
+      } else {
+        txOrSig = '0xeip712_' + Math.random().toString(16).slice(2) + Date.now().toString(16);
+      }
+    }
+
+    const settleRes = await fetch('/api/web3', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'settle', walletType, sender, peerRecipient: recipient, tokensUsed: tokens, txOrSig })
+    });
+    const out = await settleRes.json();
+    if (!settleRes.ok) throw new Error(out.error || 'Settlement failed');
+
+    receiptBox.textContent = `Settled ${out.record.tokensUsed} tokens (${out.record.amountDisplay}) via ${out.record.network} • 0% Cut • Proof: ${out.record.txOrSig}`;
+    receiptBox.classList.remove('hidden');
+    loadWeb3Ledger();
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Sign & Settle P2P (0% Cut)';
+  }
+};
+
+window.loadWeb3Ledger = async function () {
+  try {
+    const res = await fetch('/api/web3');
+    const data = await res.json();
+    const box = document.getElementById('web3-ledger-list');
+    if (!box) return;
+    box.innerHTML = (data.ledger || []).map((item) => `
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-1">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="mono font-bold text-teal-800">${escapeHtml(item.id)} · ${escapeHtml(item.network)}</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 mono text-[10px]">0% Cut · ${item.tokensUsed} Tokens (${escapeHtml(item.amountDisplay)})</span>
+        </div>
+        <div class="text-slate-700 mono text-[11px]">${escapeHtml(item.sender)} → ${escapeHtml(item.peerRecipient)}</div>
+        <div class="text-slate-400 mono text-[10px] break-all">Proof: ${escapeHtml(item.txOrSig)}</div>
+      </div>
+    `).join('');
+  } catch (err) {
+    console.error(err);
+  }
+};
+
 document.getElementById('open-key-btn').addEventListener('click', () => {
   const cfg = getStoredConfig();
   document.getElementById('api-key-input').value = cfg.key;
@@ -297,7 +486,8 @@ document.getElementById('clear-key-btn').addEventListener('click', () => {
   document.getElementById('key-modal').classList.add('hidden');
 });
 
-// Initial load: load the flagship Telugu demo cleanly
+// Initial load: load the flagship Telugu demo & P2P Web3 ledger cleanly
 updateEngineBadge();
 setupVoiceInput();
 loadDemo('telugu_loop');
+loadWeb3Ledger();

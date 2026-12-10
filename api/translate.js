@@ -7,6 +7,7 @@ const {
   detectInputLanguage
 } = require('./_lib');
 const { runSafePython } = require('./_python_sandbox');
+const { computeTokenMetering } = require('./web3');
 
 module.exports = async (req, res) => {
   if (req.method === 'OPTIONS') return sendJson(res, 200, { ok: true });
@@ -73,9 +74,11 @@ module.exports = async (req, res) => {
     }
 
     const execution = runSafePython(result.pythonCode);
+    const tokenMetering = computeTokenMetering(prompt, result.pythonCode);
     return sendJson(res, 200, {
       ...result,
       execution,
+      tokenMetering,
       latencyMs: Math.max(1, Date.now() - t0)
     });
   } catch (err) {

@@ -149,6 +149,56 @@ async function runTests() {
     console.log('PASS [HTTP 7]: GET /api/challenges returns regional challenges');
     passed++;
 
+    // 8. Transparent Token Metering included in /api/translate (0% hidden cut)
+    assert(tel.json.tokenMetering && tel.json.tokenMetering.hiddenPlatformCutPct === 0);
+    assert(tel.json.tokenMetering.peerDirectPct === 100);
+    console.log('PASS [HTTP 8]: Transparent tokenMetering returns 0% hidden cut');
+    passed++;
+
+    // 9. GET /api/web3 config & ledger (Base Sepolia 84532 + Solana Devnet)
+    const w3Get = await requestJson(port, 'GET', '/api/web3');
+    assert.strictEqual(w3Get.status, 200);
+    assert.strictEqual(w3Get.json.networks.baseSepolia.chainId, 84532);
+    assert.strictEqual(w3Get.json.pricing.hiddenPlatformCutPct, 0);
+    console.log('PASS [HTTP 9]: GET /api/web3 serves Base Sepolia & Solana config');
+    passed++;
+
+    // 10. Prepare EIP-712 UsageSettlement typed payload
+    const eip = await requestJson(port, 'POST', '/api/web3', {
+      action: 'prepare_eip712',
+      user: '0x1111111111111111111111111111111111111111',
+      peerRecipient: '0x70997970C51812dc3A010C7d01b50e0d17dc79C8',
+      tokensUsed: 50
+    });
+    assert.strictEqual(eip.status, 200);
+    assert.strictEqual(eip.json.domain.chainId, 84532);
+    assert.strictEqual(eip.json.hiddenPlatformCutPct, 0);
+    console.log('PASS [HTTP 10]: POST /api/web3 prepare_eip712 verified');
+    passed++;
+
+    // 11. Settle P2P via Phantom & reject invalid self-transfer
+    const phantomSettle = await requestJson(port, 'POST', '/api/web3', {
+      action: 'settle',
+      walletType: 'Phantom Wallet',
+      sender: '5xK9bH3pV7rT2mN8qL4wZ6yF1cD9sP4qBhashaLG09',
+      peerRecipient: '9vR2kL8zMentorWalletAddress',
+      tokensUsed: 32,
+      txOrSig: 'ed25519_test_sig_123456'
+    });
+    assert.strictEqual(phantomSettle.status, 200);
+    assert.strictEqual(phantomSettle.json.record.hiddenPlatformCutPct, 0);
+    const badSelf = await requestJson(port, 'POST', '/api/web3', {
+      action: 'settle',
+      walletType: 'Base Sepolia EVM',
+      sender: '0x1111111111111111111111111111111111111111',
+      peerRecipient: '0x1111111111111111111111111111111111111111',
+      tokensUsed: 10,
+      txOrSig: '0xabc'
+    });
+    assert.strictEqual(badSelf.status, 400);
+    console.log('PASS [HTTP 11]: Phantom P2P settle + self-transfer rejection verified');
+    passed++;
+
     console.log(`\nALL ${passed} TESTS PASSED SUCCESSFULLY!`);
   } finally {
     server.close();

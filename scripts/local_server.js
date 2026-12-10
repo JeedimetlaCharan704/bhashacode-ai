@@ -5,6 +5,7 @@ const path = require('path');
 const translateHandler = require('../api/translate');
 const executeHandler = require('../api/execute');
 const challengesHandler = require('../api/challenges');
+const web3Handler = require('../api/web3');
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
@@ -22,6 +23,7 @@ function createServer() {
     if (cleanUrl === '/api/translate') return translateHandler(req, res);
     if (cleanUrl === '/api/execute') return executeHandler(req, res);
     if (cleanUrl === '/api/challenges') return challengesHandler(req, res);
+    if (cleanUrl === '/api/web3') return web3Handler(req, res);
 
     const target = cleanUrl === '/' ? '/index.html' : cleanUrl;
     const filePath = path.join(PUBLIC_DIR, path.normalize(target).replace(/^(\.\.[/\\])+/, ''));

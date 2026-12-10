@@ -1,0 +1,14 @@
+{
+  "name": "bhashacode-ai",
+  "version": "1.0.0",
+  "description": "BhashaCode AI (ManaCode Regional Coding Studio) — Programming Without Language Barriers for Telugu, Hindi & English Learners",
+  "main": "scripts/local_server.js",
+  "scripts": {
+    "start": "node scripts/local_server.js",
+    "test": "node tests/test_suite.js"
+  },
+  "dependencies": {},
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
